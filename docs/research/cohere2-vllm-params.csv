@@ -1,0 +1,29 @@
+﻿功能,欄位,可用選項,預設值,實測結果,建議
+音訊檔,file,音訊檔（唯一必填）,無,16 kHz 單聲道 WAV 可用,必填
+模型名稱,model,cohere,可省略,填錯回 404 並列出可用名稱,使用
+語言,language,en / fr / de / es / pt / it / nl / pl / el / ar / ko / ja / vi / zh,自動偵測,zh-TW 與 Chinese 回 400；不送時中英文都辨識正確,使用；4 秒以下短句建議明確指定
+輸出模式,transcript_mode,verbatim / clean,verbatim,其他值回 400；英文去掉 uh、um；中文只去掉一個「呃」,可用；對中文效果很小
+回應格式,response_format,json / text / verbose_json,json,text 回的仍是 JSON；srt 與 vtt 回 400,使用 json 或 verbose_json
+時間戳記,timestamp_granularities[],word,無,需搭配 verbose_json；中文逐字給時間；segment 回空陣列,只用 word
+串流輸出,stream,true / false,false,以 SSE 逐字回傳；第一個片段是空白；長音訊比不串流慢,一般不需要
+輸出長度上限,max_completion_tokens,整數,不限制,設 5 時輸出被截成「明天的会」,不要設
+字典提示,prompt,任意文字,空字串,被接受但輸出完全相同,無效，不要依賴
+熱詞,hotwords,任意文字,無,被接受但輸出完全相同,無效，不要依賴
+候選數量,n,整數,1,設 2 仍只回一個結果,無效
+翻譯目標語言,to_language,語言代碼,無,沒有翻譯，仍回原文,無效
+取樣溫度,temperature,數字,0,設 0.8 輸出相同，但請求變慢（0.53 秒）,維持預設
+亂數種子,seed,整數,無,搭配 temperature 測試，輸出相同,維持預設
+束搜尋,use_beam_search,true / false,false,輸出相同，但單一請求花了 39 秒,不要開
+串流附帶用量,stream_include_usage,true / false,false,有送出，但未在輸出中確認到用量資訊,未確認
+串流持續回報用量,stream_continuous_usage_stats,true / false,false,未測試,未測試
+長度懲罰,length_penalty,數字,1.0,未測試,維持預設
+Top-p 取樣,top_p,數字,無,未測試,維持預設
+Top-k 取樣,top_k,整數,無,未測試,維持預設
+Min-p 取樣,min_p,數字,無,未測試,維持預設
+頻率懲罰,frequency_penalty,數字,0,未測試,維持預設
+出現懲罰,presence_penalty,數字,0,未測試,維持預設
+重複懲罰,repetition_penalty,數字,無,未測試,維持預設
+輸出包含停止字串,include_stop_str_in_output,true / false,false,未測試,維持預設
+忽略結束標記,ignore_eos,true / false,false,未測試,維持預設
+浮水印,watermarking,true / false,無,未測試,維持預設
+自訂擴充參數,vllm_xargs,JSON 物件,無,未測試,維持預設
