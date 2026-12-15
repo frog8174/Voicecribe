@@ -99,6 +99,14 @@ python3 scripts/opencc/build_s2tw.py src/Voicecribe.Core/Text/s2tw.txt tests/Voi
 
 腳本會用 30,000 組隨機字串確認轉換結果和 OpenCC 一致，並重新產生測試用的對照資料。macOS 版使用同一份資料與同一支腳本。
 
+## 拼音資料
+
+`src/Voicecribe.Core/Text/pinyin.txt` 是字對應拼音的表，`DictionaryCorrector.cs` 用它把聽錯的字典詞彙改回來（比對規則和已知的限制寫在那個檔案開頭）。資料由 Unicode Unihan 的 `kMandarin` 與 `kHanyuPinlu` 產生，要更新時下載 [Unihan.zip](https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip)，解出 `Unihan_Readings.txt`：
+
+```bash
+python3 scripts/pinyin/build_pinyin.py Unihan_Readings.txt src/Voicecribe.Core/Text/pinyin.txt
+```
+
 ## 語音轉文字 API
 
 Voicecribe 呼叫 OpenAI 相容的 `POST {伺服器}/v1/audio/transcriptions`（伺服器位址已經包含 `/v1` 或完整路徑也可以）。
@@ -133,8 +141,9 @@ src/Voicecribe.App/           WPF App（net11.0-windows10.0.19041.0）
   Theme/     淺色／深色主題、控制項樣式、動畫
   Platform/  系統匣、開機啟動、紀錄檔、自我檢查
 tests/Voicecribe.Core.Tests/  xUnit
-scripts/                      發佈腳本；opencc/ 是產生簡轉繁資料的工具
+scripts/                      發佈腳本；opencc/ 是產生簡轉繁資料的工具；pinyin/ 是產生拼音資料的工具
 third_party/OpenCC/           OpenCC 的授權條款
+third_party/Unihan/           Unicode Unihan 的授權條款
 .github/workflows/windows.yml 在 Windows 上編譯、測試、產生 exe
 ```
 

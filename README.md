@@ -312,4 +312,6 @@ Voicecribe 以 [MIT License](LICENSE) 授權。
 
 簡轉繁資料取自 [OpenCC](https://github.com/BYVoid/OpenCC) 的詞典，以 Apache License 2.0 授權，條款見 [third_party/OpenCC/LICENSE](third_party/OpenCC/LICENSE)。
 
+拼音資料取自 [Unicode Unihan](https://www.unicode.org/reports/tr38/)，以 Unicode License V3 授權，條款見 [third_party/Unihan/LICENSE](third_party/Unihan/LICENSE)。
+
 開發者相關的資訊（編譯、測試清單、專案結構、API 細節）請見 [DEVELOPMENT.md](DEVELOPMENT.md)。

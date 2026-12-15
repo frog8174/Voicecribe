@@ -825,3 +825,80 @@ public class MicrophoneFilterTests
     [InlineData("", false)]
     public void DetectsVirtualDevices(string name, bool expected) => Assert.Equal(expected, MicrophoneFilter.IsVirtual(name));
 }
+
+public class DictionaryCorrectorTests
+{
+    private static readonly DictionaryCorrector Corrector = DictionaryCorrector.Default;
+
+    private static string Correct(string text, params string[] terms) => Corrector.Correct(text, terms);
+
+    /// <summary>實際把這些名字用語音合成唸給 Cohere Transcribe 2 聽，簡轉繁之後得到的錯字。</summary>
+    [Theory]
+    [InlineData("請把報告寄給陳子媛,謝謝。", "陳紫媛", "請把報告寄給陳紫媛,謝謝。")]
+    [InlineData("明天下午要跟歐陽茂開會", "歐陽懋", "明天下午要跟歐陽懋開會")]
+    [InlineData("鼎新科技說這個案子下週要交", "鼎鑫科技", "鼎鑫科技說這個案子下週要交")]
+    [InlineData("我已經通知張又婷了。", "張宥廷", "我已經通知張宥廷了。")]
+    [InlineData("請把報告寄給丹雅婷,謝謝。", "單雅婷", "請把報告寄給單雅婷,謝謝。")]
+    public void RestoresHomophones(string heard, string term, string expected) =>
+        Assert.Equal(expected, Correct(heard, term));
+
+    /// <summary>簡轉繁會把本來就正確的字換掉（台 → 臺、范 → 範），字典的寫法優先。</summary>
+    [Theory]
+    [InlineData("我已經通知臺積電了。", "台積電", "我已經通知台積電了。")]
+    [InlineData("明天要跟範瑋琪開會", "范瑋琪", "明天要跟范瑋琪開會")]
+    public void RestoresSpellingChangedByConversion(string converted, string term, string expected) =>
+        Assert.Equal(expected, Correct(converted, term));
+
+    /// <summary>三個字以上不看聲調，並容許捲舌與前後鼻音的混讀。</summary>
+    [Theory]
+    [InlineData("葉熟會說這個案子下週要交", "葉淑惠", "葉淑惠說這個案子下週要交")]
+    [InlineData("明天下午要跟蔡中漢開會", "蔡宗翰", "明天下午要跟蔡宗翰開會")]
+    [InlineData("我已經通知廖陳恩了", "廖承恩", "我已經通知廖承恩了")]
+    public void LongTermsTolerateToneAndAccent(string heard, string term, string expected) =>
+        Assert.Equal(expected, Correct(heard, term));
+
+    [Fact]
+    public void TwoCharacterTermsNeedTheSameTone()
+    {
+        Assert.Equal("陳靜說這個案子下週要交", Correct("沉靜說這個案子下週要交", "陳靜"));
+        Assert.Equal("我已經通知張萱了", Correct("我已經通知張軒了", "張萱"));
+        // 「長」是 zhang3／chang2，「張」是 zhang1：同音不同調，不改。
+        Assert.Equal("昔有番長名大眉", Correct("昔有番長名大眉", "張明"));
+    }
+
+    /// <summary>在維基百科文章上實際出現過的誤判：片段跨了詞的邊界，不是聽錯的名字。</summary>
+    [Theory]
+    [InlineData("語言學家因此稱之為臺灣華語", "陳志偉")]
+    [InlineData("路易斯·普林斯於1888年", "林思妤")]
+    [InlineData("內部設立倫理委員會", "李偉")]
+    [InlineData("主流經濟學理論", "劉靜")]
+    [InlineData("是以人力為動力的軌道", "李偉")]
+    [InlineData("壘包距離為90英尺", "李偉")]
+    public void LeavesLookAlikesAcrossWordBoundaries(string text, string term) =>
+        Assert.Equal(text, Correct(text, term));
+
+    [Theory]
+    [InlineData("", "陳紫媛")]
+    [InlineData("請把報告寄給陳紫媛", "陳紫媛")]
+    [InlineData("Please deploy the API today.", "陳紫媛")]
+    [InlineData("我們下週要 deploy 新版的 API", "API")]
+    [InlineData("今天天氣很好", "媛")]
+    public void LeavesOtherTextUnchanged(string text, string term) => Assert.Equal(text, Correct(text, term));
+
+    [Fact]
+    public void NullBecomesEmpty() => Assert.Equal("", Corrector.Correct(null, ["陳紫媛"]));
+
+    [Fact]
+    public void LongerTermWinsAndEveryOccurrenceIsFixed() =>
+        Assert.Equal("歐陽懋和歐陽懋", Correct("歐陽茂和歐陽茂", "陽貿", "歐陽懋"));
+
+    [Theory]
+    [InlineData("zhong1", "zong")]
+    [InlineData("cheng2", "cen")]
+    [InlineData("shi4", "si")]
+    [InlineData("xing2", "xin")]
+    [InlineData("han4", "han")]
+    [InlineData("zi5", "zi")]
+    public void LooseSoundMergesTaiwanMandarinPairs(string reading, string expected) =>
+        Assert.Equal(expected, DictionaryCorrector.Loose(reading));
+}
